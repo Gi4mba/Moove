@@ -33,6 +33,7 @@ Un contratto di prova nella cartella dei test, usato come banco di prova per il 
 ## Decisioni e alternative scartate
 - **Contratto di prova nei test e non contratto vero in `src`:** il contratto vero non ha ancora le funzioni di richiesta e ricezione, che appartengono alla task "Mint in due tempi" e successive.
 - **Fissare il compilatore con il pragma 0.8.39:** scelta dell'utente per evitare conflitti di versione.
+- **Pagamento del coordinatore solo in valuta nativa (ETH):** niente LINK, un solo percorso di finanziamento e di richiesta, più semplice su testnet.
 - **Tre test, non uno:** ID sconosciuto rifiutato, chiamante diverso dal coordinatore rifiutato, flusso di richiesta e consegna funzionante.
 - **VRF versione 2.5, non la 2:** scelta dell'utente, perché la 2 dovrebbe essere deprecata. Il finto oracolo e la base per ricevere il numero casuale sono quindi quelli della 2.5.
 
