@@ -3,7 +3,7 @@
 Data: 2026-12-13 · Repo: Moove · Tag DevLog: `#moove`
 
 ## Problema e scopo
-Preparare l'ambiente di sviluppo Solidity con Foundry, con versioni fissate per evitare conflitti con il computer principale. A fine task devono funzionare due cose: la compilazione con `forge` usando le librerie OpenZeppelin necessarie (ERC-721, Ownable) e un finto oracolo VRF disponibile nei test.
+Preparare l'ambiente di sviluppo Solidity con Foundry, con versioni fissate per evitare conflitti con il computer principale. A fine task devono funzionare due cose: la compilazione con `forge` con le librerie installate e un finto oracolo VRF disponibile nei test.
 
 Punto di partenza dell'utente: "Setup di Foundry, dipendenze e finto oracolo".
 
@@ -44,14 +44,25 @@ Un contratto di prova nella cartella dei test, usato come banco di prova per il 
 - Le due librerie arrivano da: OpenZeppelin (`openzeppelin-contracts`) e Chainlink (`chainlink-brownie-contracts`, la copia pensata per Foundry).
 
 ## Rischi dichiarati e punti da verificare in implementazione
-- **Conflitto di proprietario (aperto, da decidere):** la base Chainlink 2.5 porta con sé un proprio "proprietario" (con trasferimento in due passaggi). Ereditarla insieme a Ownable di OpenZeppelin non compila: due definizioni dello stesso controllo. Importare Ownable da solo funziona. Il criterio di accettazione "ERC-721 e Ownable importati" resta vero, ma il contratto vero (task successive) dovrà usare un solo proprietario. Va deciso dall'utente, non in questa task.
+- **Conflitto di proprietario (aperto, da decidere):** la base Chainlink 2.5 porta con sé un proprio "proprietario" (con trasferimento in due passaggi). Ereditarla insieme a Ownable di OpenZeppelin non compila: due definizioni dello stesso controllo. Importare Ownable da solo funziona. Il contratto vero (task successive) dovrà usare un solo proprietario. Va deciso dall'utente, non in questa task.
 - Le librerie vanno fissate a versioni precise (prova fatta con OpenZeppelin v5.7.0 e Chainlink 1.3.0).
 - Il compilatore 0.9.0 esiste ma non viene usato: la scelta resta 0.8.39.
 
 ## Rimandati
 → Mint in due tempi: rifare sul contratto vero la parte di richiesta del test "richiesta e consegna", al posto del contratto di prova
 → Ricezione del numero casuale: rifare sul contratto vero i test "ID sconosciuto rifiutato", "chiamante non coordinatore rifiutato" e la parte di consegna del test "richiesta e consegna"
+→ Costruttore e parametri fissi: importare ERC-721 e Ownable di OpenZeppelin, quando il contratto li usa
 → Costruttore e parametri fissi: decidere il proprietario unico (Ownable di OpenZeppelin o quello di Chainlink)
+→ Ricezione del numero casuale: fare in modo che la consegna non fallisca mai (vedi "Da valutare")
+→ Ricezione del numero casuale: impedire che una seconda consegna per lo stesso ID sovrascriva il numero (vedi "Da valutare")
+→ Mint in due tempi: impedire che chiunque possa far partire richieste a spese dell'abbonamento (vedi "Da valutare")
+
+## Da valutare
+Emerso dalla review del 2026-12-16. Sono idee abbozzate, non requisiti: da decidere nelle task di destinazione.
+
+- **La consegna non deve fallire.** La documentazione di Chainlink (VRF 2.5, sicurezza) avverte che, se la consegna fallisce, il servizio non la ripete. Idea: davanti a un ID non valido la funzione esce senza modificare nulla, lasciando eventualmente un evento come traccia, invece di rifiutare. Il test "ID sconosciuto rifiutato" verificherebbe allora che non cambia niente.
+- **Seconda consegna per lo stesso ID.** Idea: distinguere tre stati della richiesta (mai chiesta, in attesa, consegnata) e accettare il numero solo se è in attesa. La stessa verifica copre anche l'ID sconosciuto.
+- **Richieste aperte a chiunque.** Idea: la richiesta non è una funzione libera, ma parte solo dall'interno del mint, dopo il controllo del permesso firmato con ID corsa monouso.
 
 ## Cosa è cambiato nel modello mentale
 - **Prima:** l'oracolo "risponde con un payload", probabilmente JSON. Il test serviva a verificare che i dati fossero disponibili.
@@ -75,10 +86,12 @@ Ordine cambiato il 2026-12-13: si parte dal flusso, perché è la prima integraz
 - Chiamante diverso dal coordinatore: la consegna viene rifiutata.
 
 **Finalizzazione**
-- La compilazione con le librerie e i tre test passano.
+- La compilazione e i tre test passano.
 - Il compilatore e le librerie sono fissati nel repo e quindi riproducibili sul computer principale.
-- Documentazione dell'ambiente.
+- Documentazione dell'ambiente: fatta fuori dal repo, nei file di studio (2026-12-16).
 - Review del lavoro svolto.
 - Commit.
 
-Criteri di accettazione: compilazione senza errori con ERC-721 e Ownable importati; tre test verdi; nessuna dipendenza oltre a quelle necessarie.
+Criteri di accettazione: compilazione senza errori; tre test verdi; nessuna dipendenza oltre a quelle necessarie.
+
+Cambiato il 2026-12-16: l'import di ERC-721 e Ownable esce da questa task, perché nessun contratto li usa ancora.
