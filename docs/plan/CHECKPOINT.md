@@ -1,3 +1,5 @@
+chiuso: cef8d55
+
 # Checkpoint · 2026-12-15 13:30
 `repo: Moove · branch: feat/setup-foundry · commit: aa90e3d · task: Setup di Foundry, dipendenze e finto oracolo #moove`
 
@@ -37,54 +39,6 @@
 - **Esito:** la pausa del mint resta possibile con un solo proprietario; i test sul comportamento non sono ancora scritti. Resta aperta la scelta di quale proprietario usare.
 - **Tag:** #moove #solidity #openzeppelin #chainlink-vrf
 - **Postabile:** sì (sezione: conflitto di ereditarietà tra librerie)
-
-#### 2026-12-13 · Il finto coordinatore rifiuta da solo gli ID sconosciuti
-`repo: Moove · branch: main · commit: 0cf9efd`
-- **Pattern:** il finto coordinatore 2.5 controlla l'ID della richiesta prima di chiamare il contratto, quindi un test "ID sconosciuto" passato dal finto non prova il controllo del contratto.
-- **Implicazione:** per provare il controllo del contratto va chiamato direttamente con l'indirizzo del coordinatore.
-- **Competenza:** progettare test che esercitano il codice proprio e non il doppione di prova.
-- **Tag:** #moove #testing #foundry
-- **Postabile:** no (da confermare dopo averlo provato; finora solo letto nel codice)
-
-#### 2026-12-15 · `forge install` rifiuta di installare con `.gitmodules` non committato
-`repo: Moove · branch: feat/setup-foundry · commit: aa90e3d`
-- **Problema:** `forge install` per OpenZeppelin e Chainlink si ferma con l'errore "cannot safely install dependency" perché la destinazione o `.gitmodules` hanno modifiche pendenti.
-- **Tentativi:** installazione diretta dopo `forge init` (errore su entrambe).
-- **Scelta:** committare prima lo stato di `forge init`, poi installare le librerie una alla volta.
-- **Perché:** il comando rifiuta di lavorare su un albero con modifiche pendenti.
-- **Esito:** installazione riuscita; nel commit iniziale `lib/forge-std` era rimasta non tracciata e l'ho aggiunta nel commit successivo. Hash dei tre sottomoduli verificati in un clone.
-- **Tag:** #moove #foundry #git
-- **Postabile:** no
-
-#### 2026-12-15 · Remapping solo in `remappings.txt`, ridotti a tre regole
-`repo: Moove · branch: feat/setup-foundry · commit: aa90e3d`
-- **Problema:** gli import di Chainlink non seguono la convenzione `@chainlink/contracts/`; il prefisso dedotto da Foundry è `chainlink-brownie-contracts/`.
-- **Tentativi:** regola nel `foundry.toml` (errori di sintassi: manca `=`, `/` iniziale nel percorso); file `remappings.txt` generato per intero (otto righe, comprese le librerie annidate di OpenZeppelin).
-- **Scelta:** `remappings.txt` come unica fonte, con tre regole; il resto lo deduce Foundry.
-- **Perché:** una sola fonte di regole evita conflitti silenziosi; il file lo legge anche l'estensione dell'editor; fissare solo ciò che serve.
-- **Esito:** `forge remappings` e `forge build` corretti, quattro import risolti.
-- **Tag:** #moove #foundry #chainlink-vrf
-- **Postabile:** no
-
-#### 2026-12-15 · L'editor segnala una versione del compilatore diversa da quella di Foundry
-`repo: Moove · branch: feat/setup-foundry · commit: aa90e3d`
-- **Problema:** l'estensione Solidity dell'editor dava errore ("compilatore corrente 0.9.0") su un file con pragma 0.8.39 che `forge build` compilava.
-- **Tentativi:** menu contestuale e azione rapida non disponibili.
-- **Scelta:** impostazione dell'area di lavoro `solidity.compileUsingRemoteVersion` con versione e commit del compilatore; `.vscode` nel `.gitignore`.
-- **Perché:** l'estensione ha un proprio compilatore e non legge `solc` dal `foundry.toml`.
-- **Esito:** controllato dall'utente: l'errore sparisce.
-- **Tag:** #moove #foundry #tooling
-- **Postabile:** no
-
-#### 2026-12-15 · Pagamento del coordinatore solo in ETH
-`repo: Moove · branch: feat/setup-foundry · commit: aa90e3d`
-- **Problema:** il conto del coordinatore ha due saldi (LINK e nativo) e va scelto come pagare.
-- **Tentativi:** valutati LINK e valuta nativa.
-- **Scelta:** solo valuta nativa.
-- **Perché:** un solo asset da procurarsi su testnet e un solo percorso di finanziamento e di richiesta; riduce la complessità di test e codice.
-- **Esito:** decisione annotata nel piano; non ancora provata nei test (la richiesta deve dichiarare il pagamento nativo).
-- **Tag:** #moove #chainlink-vrf #testing
-- **Postabile:** no
 
 ## Da chiedere
 - Quale proprietario unico (OpenZeppelin o Chainlink) e perché: si chiede in "Costruttore e parametri fissi", non prima.

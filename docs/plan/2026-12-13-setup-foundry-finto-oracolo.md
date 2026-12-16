@@ -52,7 +52,7 @@ Un contratto di prova nella cartella dei test, usato come banco di prova per il 
 → Mint in due tempi: rifare sul contratto vero la parte di richiesta del test "richiesta e consegna", al posto del contratto di prova
 → Ricezione del numero casuale: rifare sul contratto vero i test "ID sconosciuto rifiutato", "chiamante non coordinatore rifiutato" e la parte di consegna del test "richiesta e consegna"
 → Costruttore e parametri fissi: importare ERC-721 e Ownable di OpenZeppelin, quando il contratto li usa
-→ Costruttore e parametri fissi: decidere il proprietario unico (Ownable di OpenZeppelin o quello di Chainlink)
+→ Costruttore e parametri fissi: decidere il proprietario unico (Ownable di OpenZeppelin o quello di Chainlink); completa la voce 2026-W51-01 del DevLog
 → Ricezione del numero casuale: fare in modo che la consegna non fallisca mai (vedi "Da valutare")
 → Ricezione del numero casuale: impedire che una seconda consegna per lo stesso ID sovrascriva il numero (vedi "Da valutare")
 → Mint in due tempi: impedire che chiunque possa far partire richieste a spese dell'abbonamento (vedi "Da valutare")
@@ -69,7 +69,7 @@ Emerso dalla review del 2026-12-16. Sono idee abbozzate, non requisiti: da decid
 - **Dopo:** l'oracolo richiama una funzione del contratto con ID e numero. Il contratto deve controllare **chi** chiama e **per quale ID**. Il test verifica che un numero entri solo se richiesto.
 
 ## Task
-- [ ] Setup di Foundry, dipendenze e finto oracolo #moove
+- [x] Setup di Foundry, dipendenze e finto oracolo #moove
 
 Passi interni (senza casella):
 
