@@ -63,7 +63,7 @@ Emerso da specifica e codice, non adottato.
 - **Dopo:** il coordinatore è già in rete e gestisce costo base e gas fee; il prezzo è scartato; ERC-721 gestisce solo il possesso; il gas massimo accettabile va nel modulo della richiesta.
 
 ## Task
-- [ ] Costruttore e parametri fissi #moove
+- [x] Costruttore e parametri fissi #moove
 
 Passi interni (senza casella):
 
