@@ -8,25 +8,25 @@ Il perimetro del progetto è la logica del contratto. Il server di Moove, il sis
 
 ## 2. Entrypoint
 
-L'utente, a fine corsa, chiama il mint allegando un permesso firmato dal "server di Moove", cioè un indirizzo autorizzatore fissato nel costruttore. Il permesso contiene ID corsa e wallet ricevente. Il pagamento del prezzo avviene in questa chiamata. Nei test il server è simulato da una chiave di test. In futuro la firma verrà prodotta dal server al termine della corsa.
+L'utente, a fine corsa, chiama il mint allegando un permesso firmato dal "server di Moove", cioè un indirizzo autorizzatore fissato nel costruttore. Il permesso contiene ID corsa e wallet ricevente. Il mint è gratuito per l'utente: la chiamata non richiede pagamenti. Nei test il server è simulato da una chiave di test. In futuro la firma verrà prodotta dal server al termine della corsa.
 
 ## 3. Moduli coinvolti
 
 | Parte | Cosa fa | Cosa non fa |
 |---|---|---|
 | Utente | minta e scambia i token | non modifica i tratti |
-| Contratto | interfaccia ERC-721, prezzo fisso, fornitura massima, verifica del permesso, richiesta e ricezione del numero casuale, esposizione dei dati di verifica della randomicità | non è un marketplace |
-| Admin (Moove) | deploy, pausa del mint, parametri dell'oracolo | non modifica il prezzo, non blocca i trasferimenti |
+| Contratto | interfaccia ERC-721, mint gratuito, fornitura massima, verifica del permesso, richiesta e ricezione del numero casuale, esposizione dei dati di verifica della randomicità | non è un marketplace |
+| Admin (Moove) | deploy, pausa del mint, parametri dell'oracolo | non blocca i trasferimenti |
 | Chainlink VRF | fornisce il numero casuale, pagato da Moove tramite un conto finanziato separato | |
 
 ## 4. Flusso dati
 
 Il mint avviene in due tempi.
 
-1. Il contratto verifica il permesso e che l'ID corsa non sia già stato usato, incassa il prezzo e richiede il numero casuale.
+1. Il contratto verifica il permesso e che l'ID corsa non sia già stato usato, poi richiede il numero casuale.
 2. L'oracolo risponde; il contratto salva il seme, ricava città e tipo di mezzo con probabilità uguali e crea il token.
 
-Per ogni richiesta il contratto conserva ID della richiesta all'oracolo, seme ricevuto e stato (in attesa, completata, rimborsata).
+Per ogni richiesta il contratto conserva ID della richiesta all'oracolo, seme ricevuto e stato (in attesa, completata; l'esito alla scadenza del tempo massimo è da definire).
 
 Vincoli: un solo NFT per chiamata, un ID corsa usabile una sola volta, token non modificabile dopo il mint, fornitura massima mai superata.
 
@@ -66,13 +66,14 @@ Test attesi: il ricalcolo coincide con i tratti del token; le viste restituiscon
 
 - Tetto al prezzo del gas nella configurazione della richiesta.
 - Pausa del mint da parte dell'admin; i trasferimenti restano sempre liberi.
-- Rimborso all'utente se l'oracolo non risponde entro un tempo massimo, fissato nel costruttore.
+- Tempo massimo di attesa, fissato nel costruttore: se l'oracolo non risponde in tempo, l'utente è invitato a riprovare più tardi. Il mint è gratuito, quindi non c'è rimborso.
 
 ## Decisioni e alternative scartate
 
 - **Città casuale e non legata alla corsa**, per stimolare gli scambi e far conoscere le sedi.
 - **Nessun tier di rarità:** nessuna logica del contratto lo userebbe. Chi gestisce le ricompense può ricavare una rarità off-chain dal seme.
-- **Permesso firmato** e non mint riservato al server, perché il prezzo lo paga l'utente.
+- **Mint gratuito:** la collezione è un'iniziativa di marketing e un pagamento dopo la corsa la renderebbe poco appetibile. Il costo dell'oracolo lo assorbe Moove.
+- **Permesso firmato** e non mint riservato al server: il mint lo chiama l'utente allegando il permesso.
 - **Oracolo pagato da Moove** tramite conto finanziato separato: il contratto non custodisce LINK. Scartato il finanziamento diretto del contratto.
 - **Prova verificata dal coordinatore**, non ripetuta nel contratto.
 - **Nessun backend** (e quindi nessun Nest): fuori perimetro.
@@ -85,7 +86,6 @@ Test attesi: il ricalcolo coincide con i tratti del token; le viste restituiscon
 ## Da valutare (non adottato)
 
 - La fornitura si conta alla richiesta o all'arrivo del numero casuale.
-- Destinazione dei proventi dei mint e chi può prelevarli.
 - Metadati costruiti nel contratto o riferiti a un indirizzo esterno.
 - Permesso firmato vincolato a rete e contratto, contro il riuso altrove.
 
@@ -103,6 +103,6 @@ Test attesi: il ricalcolo coincide con i tratti del token; le viste restituiscon
 - Mint in due tempi: pagamento e richiesta
 - Ricezione del numero casuale: seme, città, mezzo, fornitura massima
 - Funzioni view di verifica della randomicità
-- Difese: tetto gas, pausa, rimborso dopo il tempo massimo
+- Difese: tetto gas, pausa, scadenza dopo il tempo massimo
 - Revisione di sicurezza
 - Documentazione e finalizzazione
