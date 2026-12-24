@@ -44,11 +44,21 @@ Foundry, OpenZeppelin e Chainlink VRF, sviluppo in TDD con un finto oracolo nei 
 Una sola richiesta all'oracolo per token. Dal seme e dall'ID del token si ricavano:
 
 - **Città** (tratto da collezione), probabilità uguali: Roma, Parigi, Madrid, Berlino, Londra, Lisbona, Vienna, Amsterdam, Tokyo, Washington D.C.
-- **Tipo di mezzo** (tratto visivo), probabilità uguali: monopattino, bicicletta, e-bike, scooter.
+- **Tipo di mezzo** (tratto visivo), probabilità uguali: bicicletta, auto, scooter.
+
+Città e mezzo sono elenchi chiusi. Il contratto li salva per ID del token. Gli ID partono da 1; lo 0 non indica nessun token.
+
+### Metadati
+
+I metadati sono file esterni su IPFS: un file JSON e un'immagine per ogni combinazione di città e mezzo (30 varianti). Il JSON indica l'immagine e riporta alcune informazioni sulla città, uguali per tutti i mezzi.
+
+L'indirizzo di base `ipfs://` è fissato nel costruttore, non può essere vuoto, termina con `/` e non si può modificare. I file vanno quindi caricati prima del deploy.
+
+L'indirizzo di un token si compone da base, città e mezzo, per esempio `london-car.json`. Washington D.C. si scrive `washington`.
 
 ### Visualizzazione
 
-Funzioni view per il nome della collezione e i metadati del singolo token. I metadati di questo dominio sono solo quelli della collezione.
+Funzioni view per nome e simbolo della collezione (`Moove`, `MOOV`), per città e mezzo di un token e per l'indirizzo dei suoi metadati (`tokenURI`). Per un ID inesistente `tokenURI` fallisce.
 
 ### Verifica della randomicità
 
@@ -77,6 +87,8 @@ Test attesi: il ricalcolo coincide con i tratti del token; le viste restituiscon
 - **Oracolo pagato da Moove** tramite conto finanziato separato: il contratto non custodisce LINK. Scartato il finanziamento diretto del contratto.
 - **Prova verificata dal coordinatore**, non ripetuta nel contratto.
 - **Nessun backend** (e quindi nessun Nest): fuori perimetro.
+- **Metadati esterni su IPFS**, non costruiti nel contratto. L'indirizzo è immutabile, così un token non cambia dopo il mint.
+- **Nessuna lista dei token per proprietario:** il registro dei proprietari lo tiene già ERC-721.
 
 ## Rischi dichiarati
 
@@ -86,7 +98,6 @@ Test attesi: il ricalcolo coincide con i tratti del token; le viste restituiscon
 ## Da valutare (non adottato)
 
 - La fornitura si conta alla richiesta o all'arrivo del numero casuale.
-- Metadati costruiti nel contratto o riferiti a un indirizzo esterno.
 - Permesso firmato vincolato a rete e contratto, contro il riuso altrove.
 
 ## Cosa è cambiato nel modello mentale
