@@ -66,7 +66,7 @@ Emerso da specifica e codice, non adottato.
 - **Dopo:** i metadati sono file su IPFS e il contratto ne conosce solo l'indirizzo; la creazione in questa task si prova con un contratto figlio; `permitSigner` firma ma non chiama; il trasferimento lo gestisce ERC-721.
 
 ## Task
-- [ ] ERC-721: nome collezione, metadati, trasferimenti #moove
+- [x] ERC-721: nome collezione, metadati, trasferimenti #moove
 
 Passi interni (senza casella):
 
@@ -89,3 +89,9 @@ Passi interni (senza casella):
 - Documentazione, review, commit.
 
 Criteri di accettazione: compilazione senza errori; test esistenti e nuovi verdi; nessun indirizzo minter e nessuna creazione pubblica sul contratto distribuito; indirizzo dei metadati non modificabile.
+
+## Indirizzi IPFS
+Caricati su Filebase e verificati il 2026-12-25 (30 immagini, 30 schede JSON).
+
+- Base da passare al costruttore: `ipfs://bafybeidjtosas2yw5t7p4eyvs4fzkkbg66fcrpdw2rocut4idgzxyjfofi/`
+- Cartella delle immagini, citata dentro le schede: `ipfs://bafybeia6xd4f53rey2uxi5ollxw3nxn3eltibgwdrrqp5vbda2e3bllbqm/`
