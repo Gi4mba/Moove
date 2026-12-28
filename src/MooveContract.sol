@@ -15,12 +15,15 @@ contract MooveContract is ERC721, VRFConsumerBaseV2Plus {
     string public baseIPFS;
 
     mapping(uint256 id => TokenTraits) public traitsOf;
+    mapping(uint256 rideId => bool) public isRideAlreadyUsed;
 
     error ConstructorValuesCannotBeZero(
         address _permitSigner, uint16 _maxSupply, uint256 _maxWaitSeconds, string _baseIPFS
     );
     error GasLaneCannotBeZero();
     error SubscriptionIdCannotBeZero();
+    error InvalidPermit();
+    error RideAlreadyUsed();
 
     constructor(
         address _coordinator,
@@ -78,5 +81,20 @@ contract MooveContract is ERC721, VRFConsumerBaseV2Plus {
         string memory meansOfTransportName = _meansOfTransportName(tokenTraits.vehicle);
 
         return string.concat(baseIPFS, cityName, "-", meansOfTransportName, ".json");
+    }
+
+    function _consumePermit(uint8 v, bytes32 r, bytes32 s, uint256 rideId) internal {
+        if (isRideAlreadyUsed[rideId]) {
+            revert RideAlreadyUsed();
+        }
+
+        bytes32 digest = keccak256(abi.encode(msg.sender, rideId, block.chainid, address(this)));
+        address signer = ecrecover(digest, v, r, s);
+
+        if (signer != permitSigner) {
+            revert InvalidPermit();
+        }
+
+        isRideAlreadyUsed[rideId] = true;
     }
 }
