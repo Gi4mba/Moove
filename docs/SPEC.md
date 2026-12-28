@@ -8,7 +8,7 @@ Il perimetro del progetto è la logica del contratto. Il server di Moove, il sis
 
 ## 2. Entrypoint
 
-L'utente, a fine corsa, chiama il mint allegando un permesso firmato dal "server di Moove", cioè un indirizzo autorizzatore fissato nel costruttore. Il permesso contiene ID corsa e wallet ricevente. Il mint è gratuito per l'utente: la chiamata non richiede pagamenti. Nei test il server è simulato da una chiave di test. In futuro la firma verrà prodotta dal server al termine della corsa.
+L'utente, a fine corsa, chiama il mint allegando un permesso firmato dal "server di Moove", cioè un indirizzo autorizzatore fissato nel costruttore. Il permesso contiene ID corsa, wallet ricevente, rete e indirizzo del contratto, così non vale su un altro deploy. Il mint è gratuito per l'utente: la chiamata non richiede pagamenti. Nei test il server è simulato da una chiave di test. In futuro la firma verrà prodotta dal server al termine della corsa.
 
 ## 3. Moduli coinvolti
 
@@ -98,7 +98,6 @@ Test attesi: il ricalcolo coincide con i tratti del token; le viste restituiscon
 ## Da valutare (non adottato)
 
 - La fornitura si conta alla richiesta o all'arrivo del numero casuale.
-- Permesso firmato vincolato a rete e contratto, contro il riuso altrove.
 
 ## Cosa è cambiato nel modello mentale
 

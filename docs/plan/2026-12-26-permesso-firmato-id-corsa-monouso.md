@@ -17,7 +17,7 @@ L'utente, a fine corsa, chiama il mint allegando il permesso. `permitSigner` fir
 - **VRF:** non riceve richieste finché il permesso non è verificato.
 
 ## Flusso dati
-1. Il server firma un messaggio che contiene il wallet ricevente e l'ID corsa.
+1. Il server firma un messaggio che contiene il wallet ricevente, l'ID corsa, la rete e l'indirizzo del contratto.
 2. L'utente chiama il mint e allega il permesso.
 3. Il contratto verifica che la firma sia di `permitSigner` e che il chiamante sia il ricevente scritto nel messaggio.
 4. Il contratto controlla che l'ID corsa non sia già stato usato.
@@ -37,6 +37,7 @@ Permesso firmato con ricevente e ID corsa, verificato dal contratto, più un reg
 - **Ricevente dentro il messaggio:** altrimenti un altro utente potrebbe usare un permesso copiato.
 - **ID corsa dentro il messaggio:** altrimenti lo stesso permesso genererebbe NFT senza limite cambiando l'ID.
 - **Registro per ID corsa, non per indirizzo:** vieterebbe la seconda corsa dello stesso utente.
+- **Messaggio legato a rete e contratto (adottato il 2026-12-28, in chiusura):** altrimenti lo stesso permesso vale su un altro deploy con lo stesso firmatario, che ha un registro suo. Lo standard di riferimento è EIP-712.
 - **Registro per ID corsa, non per messaggio né per coppia messaggio e ID:** due permessi diversi per la stessa corsa produrrebbero due token.
 
 ## Rischi dichiarati e punti da verificare in implementazione
@@ -48,7 +49,6 @@ Permesso firmato con ricevente e ID corsa, verificato dal contratto, più un reg
 ## Da valutare
 Emerso da specifica e codice, non adottato.
 
-- **Riuso altrove:** permesso vincolato a rete e contratto, così non vale su un altro deploy.
 - **ID corsa dopo il tempo massimo:** la sorte di un ID consumato senza risposta è rimandata a "Difese".
 
 ## Cosa è cambiato nel modello mentale
@@ -56,7 +56,7 @@ Emerso da specifica e codice, non adottato.
 - **Dopo:** il mint lo chiama l'utente; il signer firma un messaggio con ricevente e ID corsa; il contratto verifica la firma e ricorda gli ID usati; la creazione avviene dopo, alla risposta di VRF.
 
 ## Task
-- [ ] Permesso firmato e ID corsa monouso #moove
+- [x] Permesso firmato e ID corsa monouso #moove
 
 Passi interni (senza casella):
 
@@ -67,9 +67,10 @@ Passi interni (senza casella):
 - Un ID corsa diverso da quello firmato è rifiutato.
 - Un ID corsa già usato è rifiutato, anche con un permesso diverso.
 - Lo stesso utente può usare il permesso di una seconda corsa.
+- Un permesso emesso per un altro contratto o per un'altra rete è rifiutato.
 
 **Implementazione**
-1. Verifica della firma di `permitSigner` su ricevente e ID corsa.
+1. Verifica della firma di `permitSigner` su ricevente, ID corsa, rete e contratto.
 2. Controllo che il chiamante sia il ricevente.
 3. Registro degli ID corsa usati, aggiornato all'accettazione della richiesta.
 

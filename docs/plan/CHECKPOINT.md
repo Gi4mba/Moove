@@ -1,21 +1,24 @@
-# Checkpoint · 2026-12-26 18:50
-`repo: Moove · branch: feat/contract · commit: b1ebd4d · task: Permesso firmato e ID corsa monouso #moove`
+chiuso: b695995
+# Checkpoint · 2026-12-27 16:33
+`repo: Moove · branch: feat/contract · commit: 43e59e1 · task: Permesso firmato e ID corsa monouso #moove`
 
 ## Stato
-- Piano scritto: `docs/plan/2026-12-26-permesso-firmato-id-corsa-monouso.md`. Riga in settimana 2026-W52.
-- Nessun codice e nessun test ancora scritto.
-- Deciso: messaggio firmato da `permitSigner` con wallet ricevente e ID corsa; il contratto verifica firma e chiamante; registro degli usati per solo ID corsa.
-- Ordine dei test: permesso valido, rifiuto per firma, rifiuto per chiamante, poi ID corsa.
-- Primo test: la verifica si chiama dal contratto figlio di test; è accettata se l'ID corsa passa da `false` a `true` nel mapping.
-- Aperto: funzione dedicata o modificatore per la verifica.
-- Chiarito: l'hash è l'impronta del messaggio e non usa chiavi; la firma si ottiene firmando l'hash con la chiave privata.
+- Fatto: registro pubblico degli ID corsa usati e verifica interna del permesso (`_consumePermit`), che ricostruisce il messaggio da chiamante e ID corsa, controlla il firmatario e poi segna l'ID.
+- Fatto: `test/PermitSigner.t.sol`, con contratto figlio che espone la verifica. Coperti permesso valido, firmatario diverso, ID corsa diverso, chiamante diverso.
+- Test: 14 verdi su 14 (ultima esecuzione completa).
+- Deciso: funzione dedicata, non modificatore; un solo errore `InvalidPermit` per i tre rifiuti; la corsa già usata avrà un errore suo.
+- Resta: rifiuto della corsa già usata (anche con un permesso diverso), stesso utente con una seconda corsa, finalizzazione.
+- Da valutare in chiusura: il caso "permesso mancante" del piano non ha un test dedicato.
+- Modo di lavoro: il codice lo scrive l'utente, messaggi brevi e semplici, un passo alla volta.
 
 ## Prossimo passo
-1. Scrivere il test del permesso valido. La chiave di prova e la firma si fanno con i cheatcode di Forge.
-2. Verifica: il test deve fallire perché la verifica non esiste ancora.
+1. Scrivere il test della corsa già usata: prima chiamata valida, seconda rifiutata con un errore nuovo. Domanda aperta: quale permesso diverso può arrivare per la stessa corsa.
+2. Verifica: il test deve fallire, perché il contratto oggi accetta di nuovo la stessa corsa.
 
 ## File modificati non committati
-- Nessuno: piano e checkpoint sono committati insieme.
+- `src/MooveContract.sol`
+- `test/PermitSigner.t.sol` (nuovo)
+- `docs/plan/CHECKPOINT.md`
 
 ## Da chiedere
 - Niente.
